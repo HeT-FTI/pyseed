@@ -1,0 +1,73 @@
+name: Semantic release
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      pull-requests: read
+    outputs:
+      published: ${{ steps.release.outputs.published }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: .github/misc/package-lock.json
+      - name: Install release tooling
+        run: npm ci --prefix .github/misc --no-audit --no-fund
+      - name: Configure git identity for release commits
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Run semantic-release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NODE_PATH: ${{ github.workspace }}/.github/misc/node_modules
+        run: |
+          .github/misc/node_modules/.bin/semantic-release \
+            -r "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --extends "${GITHUB_WORKSPACE}/.github/misc/.releaserc.json"
+      - name: Verify release commit and tag contract
+        run: python .github/misc/release_check.py --verify-head
+
+  publish-pypi:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build headless distribution according to pyproject policy
+        run: |
+          python -m pip install --upgrade pip build twine
+          python .github/misc/build_dist.py --outdir dist
+          python -m twine check --strict dist/*
+      - name: Publish headless wheel via PyPI Trusted Publishing (OIDC)
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
