@@ -1,3 +1,9 @@
+## [0.1.2](https://github.com/HeT-FTI/pyseed/compare/v0.1.1...v0.1.2) (2026-12-21)
+
+### Bug Fixes
+
+* split release publishing into mandatory GitHub and opt-in PyPI legs ([6428a96](https://github.com/HeT-FTI/pyseed/commit/6428a9614b15048ff7d6cb1ec6356834347950ab))
+
 ## [0.1.1](https://github.com/HeT-FTI/pyseed/compare/v0.1.0...v0.1.1) (2026-12-21)
 
 ### Bug Fixes
