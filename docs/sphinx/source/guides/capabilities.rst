@@ -31,6 +31,16 @@ SWIG interop
 ``lua``, ``ruby``, ``go``) through a C ABI facade. Interop artifacts never
 enter the headless wheel; unlisted and assembly targets are rejected.
 
+Release publishing legs
+-----------------------
+
+``[tool.pyseed.release]`` splits publishing into two legs: ``github = true``
+(mandatory, default) creates the tag and GitHub Release through
+semantic-release, while ``pypi = false`` (optional, default) keeps PyPI Trusted
+Publishing off. Set ``pypi = true`` explicitly only after configuring a PyPI
+Trusted Publisher; the headless wheel is then uploaded by the optional
+``publish-pypi`` job. The GitHub Release leg cannot be disabled.
+
 GUI legs
 --------
 

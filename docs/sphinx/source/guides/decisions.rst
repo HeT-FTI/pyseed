@@ -49,6 +49,16 @@ additive ``:art:`` intent: desktop legs are derived from
 Linux with Docker (optional Podman fifth leg via ``PYSEED_GUI_PODMAN=true``),
 and GUI packaging never runs on PR or blocks release.
 
+Release publishing legs
+-----------------------
+
+Release publishing is split into a mandatory GitHub Release leg and an optional
+PyPI leg because PyPI Trusted Publishing requires external per-project setup and
+many repositories never publish to PyPI. ``[tool.pyseed.release].github = true``
+is enforced and always creates the tag and GitHub Release through
+semantic-release, while ``pypi = false`` (the default) skips ``publish-pypi``;
+consumers explicitly opt in after configuring a Trusted Publisher.
+
 Layout examples
 ---------------
 

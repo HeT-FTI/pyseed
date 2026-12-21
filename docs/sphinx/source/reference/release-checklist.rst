@@ -34,23 +34,34 @@ GitHub repository setup
   and allow the release automation to push release commits and tags.
 - Set repository Actions permissions so the orchestrator and reusable workflows
   can request the permissions they declare (``contents: write`` and
-  ``actions: write`` for template bootstrap, ``id-token: write`` for PyPI
-  Trusted Publishing).
+  ``actions: write`` for template bootstrap; ``id-token: write`` only when the
+  optional PyPI Trusted Publishing leg is enabled).
 - Optional: define the repository variable ``PYSEED_GUI_PODMAN=true`` to enable
   the optional Podman web packaging leg.
 
-PyPI Trusted Publishing
+Release publishing legs
 -----------------------
 
-- Configure a PyPI Trusted Publisher for the project with the repository,
-  workflow ``semver-release.yml`` and the appropriate environment (if your PyPI
-  publisher uses one). No long-lived PyPI token is stored in repository secrets.
+- Publishing is split into two legs under ``[tool.pyseed.release]``:
+  ``github = true`` is mandatory (default on) and always creates the tag and
+  GitHub Release; ``pypi = false`` is optional (default off) and skips the
+  ``publish-pypi`` job unless explicitly enabled.
 - Verify the release commit carries ``(:package:):``, the standing
   ``workflow_triggers.release`` switch is ``true`` and build, tests, docs and
   security checks are green. Semantic-release updates ``pyproject.toml``,
-  generates ``CHANGELOG.md``, creates the tag and GitHub Release, and the
-  publish job uploads the headless distribution.
+  generates ``CHANGELOG.md``, creates the tag and GitHub Release.
 - Never hand-edit ``CHANGELOG.md`` or push release tags manually.
+
+Optional PyPI Trusted Publishing
+--------------------------------
+
+- Only when ``[tool.pyseed.release].pypi = true`` is explicitly set, configure a
+  PyPI Trusted Publisher for the project with the repository, workflow
+  ``semver-release.yml`` and the appropriate environment (if your PyPI publisher
+  uses one); the optional publish job then uploads the headless distribution. No
+  long-lived PyPI token is stored in repository secrets. Note that PyPI currently
+  does not support reusable workflows for Trusted Publishing, so verify the
+  publisher claims match the calling workflow before enabling this leg.
 
 Bootstrap verification
 ----------------------

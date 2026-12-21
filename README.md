@@ -94,7 +94,7 @@ python docs/build.py --clean
 package headless` to build a wheel and validate the headless import/API smoke in a clean
 temporary venv (`package cli` is a deprecated alias). See
 [`docs/sphinx/source/reference/release-checklist.rst`](docs/sphinx/source/reference/release-checklist.rst)
-for the release, PyPI Trusted Publishing and desktop signing checklist.
+for the release, optional PyPI Trusted Publishing and desktop signing checklist.
 
 ## Configuration
 
@@ -134,8 +134,10 @@ zones, commit format, and release process.
 Include `(:package:):` in a conventional commit on `main` while
 `[tool.pyseed].workflow_triggers.release` is enabled. After required checks pass,
 semantic-release updates `[project].version`, generates `CHANGELOG.md`, commits and tags
-`vX.Y.Z`, creates the GitHub Release, and publishes the headless wheel through PyPI
-Trusted Publishing. `CHANGELOG.md` is bot-generated and must never be edited by hand.
+`vX.Y.Z` and creates the GitHub Release (`[tool.pyseed.release].github = true`,
+mandatory). PyPI publishing is optional and off by default (`pypi = false`); set
+`pypi = true` explicitly, with a configured Trusted Publisher, to also upload the
+headless wheel. `CHANGELOG.md` is bot-generated and must never be edited by hand.
 Add `(:art:):` when you also want the additive GUI packaging legs to run; it is never
 required for release.
 

@@ -120,7 +120,7 @@ warn_unused_ignores = false
 schema = 1
 is_template = true
 import_name = "pyseed"
-scaffold = "0.1.1"
+scaffold = "0.1.2"
 template_repository = "zc0718/pyseed"
 
 [tool.pyseed.coverage]
@@ -145,6 +145,8 @@ web = false
 
 [tool.pyseed.release]
 platforms = ["linux", "windows", "macos"]
+github = true
+pypi = false
 
 [tool.pyseed.workflow_triggers]
 build = true

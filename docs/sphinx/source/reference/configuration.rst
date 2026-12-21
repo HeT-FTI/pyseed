@@ -48,7 +48,10 @@ Key tables
 ``[tool.pyseed.release]``
    ``platforms`` subset of ``linux``, ``windows``, ``macos``: drives the
    headless wheel matrix and the ``:art:`` desktop package matrix; the web
-   container is always built on Linux.
+   container is always built on Linux. ``github`` (mandatory, default ``true``)
+   is the GitHub Release publishing leg and cannot be disabled. ``pypi``
+   (optional, default ``false``) is the PyPI Trusted Publishing leg; the
+   ``publish-pypi`` job runs only when it is explicitly set to ``true``.
 
 ``[tool.pyseed.workflow_triggers]``
    Standing permissions for ``build``, ``tests``, ``docs``, ``security_scan``,

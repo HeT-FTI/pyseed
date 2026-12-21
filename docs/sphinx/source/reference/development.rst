@@ -38,9 +38,12 @@ CI wiring
 ``ci-orchestrator.yml`` is the only event-entry workflow; all other workflow
 files declare ``workflow_call`` and are invoked as jobs of the orchestrator.
 The wiring gate in ``ci-policy`` checks local targets, dashboard job coverage,
-and metadata/trigger output consistency. ``gui_package`` is additive and is
-never a release blocker; ``bootstrap`` is reported in the same dashboard and
-normal jobs skip while it runs.
+and metadata/trigger output consistency. Release publishing is split into a
+mandatory GitHub Release leg (``[tool.pyseed.release].github = true``) and an
+optional PyPI leg (``[tool.pyseed.release].pypi = false`` by default);
+``publish-pypi`` is skipped unless explicitly enabled. ``gui_package`` is
+additive and is never a release blocker; ``bootstrap`` is reported in the same
+dashboard and normal jobs skip while it runs.
 
 Documentation
 -------------

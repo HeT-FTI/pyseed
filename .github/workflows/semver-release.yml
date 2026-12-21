@@ -7,6 +7,7 @@ permissions:
   contents: read
 
 jobs:
+  # Publishing leg 1 (mandatory): semantic-release creates the release commit, tag and GitHub Release.
   release:
     runs-on: ubuntu-latest
     permissions:
@@ -15,6 +16,7 @@ jobs:
       pull-requests: read
     outputs:
       published: ${{ steps.release.outputs.published }}
+      pypi: ${{ steps.legs.outputs.pypi }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,6 +25,15 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Read release publishing legs
+        id: legs
+        run: |
+          github_leg="$(python .github/misc/meta.py release.github)"
+          if [ "$github_leg" != "true" ]; then
+            echo "::error::GitHub Release is the mandatory publishing leg (tool.pyseed.release.github must be true)"
+            exit 1
+          fi
+          echo "pypi=$(python .github/misc/meta.py release.pypi)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
@@ -46,9 +57,10 @@ jobs:
       - name: Verify release commit and tag contract
         run: python .github/misc/release_check.py --verify-head
 
+  # Publishing leg 2 (optional, opt-in): skipped unless [tool.pyseed.release].pypi = true.
   publish-pypi:
     needs: release
-    if: needs.release.outputs.published == 'true'
+    if: needs.release.outputs.published == 'true' && needs.release.outputs.pypi == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
