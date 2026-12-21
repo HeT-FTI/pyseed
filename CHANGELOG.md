@@ -1,3 +1,9 @@
+## [0.1.1](https://github.com/HeT-FTI/pyseed/compare/v0.1.0...v0.1.1) (2026-12-21)
+
+### Bug Fixes
+
+* fix Dependabot CI gates for the 0.1.1 release ([d0a61ca](https://github.com/HeT-FTI/pyseed/commit/d0a61ca8e21641387d98d3ea24952a5bc8c770c2))
+
 ## [0.1.0](https://github.com/HeT-FTI/pyseed/compare/v0.0.0...v0.1.0) (2026-12-21)
 
 ### Features
