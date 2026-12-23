@@ -10,11 +10,13 @@ called as a job inside the same orchestrator run (there is no standalone
 bootstrap workflow). Bootstrap reads ``repository.name`` from the native event
 payload, runs ``.github/misc/init.py``, materialises the ``.agents/skills`` view
 and commits the renamed package. Normal jobs skip while bootstrap runs, and the
-unified dashboard reports ``bootstrap`` alongside every other job. After a
-successful push, bootstrap explicitly dispatches ``ci-orchestrator.yml`` with
-simulated build/test/docs/security/GUI intents so the initialized commit gets a
-full verification run (``GITHUB_TOKEN`` pushes do not trigger a new workflow run
-by themselves); if dispatch is unavailable, run the workflow manually.
+unified dashboard reports ``bootstrap`` alongside every other job. Bootstrap is
+intentionally lightweight (fcpp-style): it does not install dependencies, run
+tests/builds, or automatically dispatch heavy CI. A fresh instance therefore
+pays no test/build/security/docs matrix cost at initialization. Full verification
+is opt-in and can be started manually via ``ci-orchestrator.yml``'s
+``workflow_dispatch`` trigger with ``simulate_messages`` when the instance is
+ready (the kkk gold-validation flow runs this explicitly).
 
 Manual initialisation uses the same structured script:
 

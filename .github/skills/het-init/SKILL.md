@@ -24,5 +24,9 @@ license: Apache-2.0
   mangled: the script prints a notice and the exact manual command. Use the orchestrator
   `workflow_dispatch` inputs `package_name`/`import_name` or locally:
   `python .github/misc/init.py --name demo-pkg --import-name demo_pkg`.
-- After initialisation validate with `gates.py metadata`, `layout`, `neutral`, `imports`,
-  `gui-contract`, `scaffold`, `selfcheck`, then build/test the renamed wheel.
+- Bootstrap is intentionally lightweight (fcpp-style): it runs `init.py`, materialises
+  the skills view, and pushes one preparation commit; it does not install dependencies,
+  run tests/builds, or automatically dispatch heavy CI. Full validation is opt-in:
+  manually run `ci-orchestrator.yml` via `workflow_dispatch` with `simulate_messages`
+  (the kkk gold-validation flow does this explicitly) and confirm the dashboard and
+  SonarCloud are green.

@@ -3,15 +3,13 @@ name: Headless wheel build matrix
 on:
   workflow_call:
 
-permissions:
-  contents: read
-
 jobs:
   prepare:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
+      package_name: ${{ steps.meta.outputs.package_name }}
       wheel_matrix: ${{ steps.meta.outputs.wheel_matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,6 +30,7 @@ jobs:
           import meta
 
           config = meta.load_config()
+          package_name = config["project"]["normalized_name"]
           runners = {
               "linux": "ubuntu-latest",
               "windows": "windows-latest",
@@ -43,8 +42,9 @@ jobs:
               for version in ("3.10", "3.13")
           ]
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write(f"package_name={package_name}\n")
               handle.write(f"wheel_matrix={json.dumps({'include': matrix})}\n")
-          print(f"wheel_matrix={len(matrix)} leg(s)")
+          print(f"package_name={package_name} wheel_matrix={len(matrix)} leg(s)")
           PY
 
   wheel:
@@ -80,7 +80,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: headless-wheel-${{ matrix.platform }}-py${{ matrix.python-version }}
+          name: ${{ needs.prepare.outputs.package_name }}-wheel-${{ matrix.platform }}-py${{ matrix.python-version }}
           path: dist/*.whl
           if-no-files-found: error
 

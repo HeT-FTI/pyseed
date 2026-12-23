@@ -12,7 +12,8 @@ Install the headless package in a tool-neutral environment (``venv + pip``,
    python -m build --wheel
    python .github/misc/gates.py all
 
-To build the documentation locally, install the docs extra first::
+To build the documentation locally, use Python 3.13+ (the docs extra requires
+Sphinx 9.2+ for patched docutils) and install the docs extra first::
 
    python -m pip install -e ".[docs]"
    python docs/build.py --clean

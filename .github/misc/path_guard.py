@@ -9,6 +9,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RUNNER_TEMP_ROOT = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()).resolve()
+SYSTEM_TEMP_ROOT = Path(tempfile.gettempdir()).resolve()
 
 
 class UnsafePathError(ValueError):
@@ -36,5 +37,9 @@ def confine_github_file_path(raw: str | Path) -> Path:
     """Confine GitHub runner file-command paths (event payload, output files)."""
     candidate = Path(raw)
     if candidate.is_absolute():
-        return confine_path(candidate, RUNNER_TEMP_ROOT)
+        resolved = candidate.resolve()
+        for root in (RUNNER_TEMP_ROOT, SYSTEM_TEMP_ROOT):
+            if resolved.is_relative_to(root):
+                return resolved
+        raise UnsafePathError(f"path {raw!r} escapes allowed temp roots ({RUNNER_TEMP_ROOT}, {SYSTEM_TEMP_ROOT})")
     return confine_path(candidate, REPO_ROOT)

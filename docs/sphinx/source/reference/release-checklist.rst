@@ -66,13 +66,13 @@ Optional PyPI Trusted Publishing
 Bootstrap verification
 ----------------------
 
-- Template bootstrap commits the renamed project and then dispatches an
-  explicit ``ci-orchestrator.yml`` verification run with simulated build, test,
-  docs, security and GUI intents (a push made with ``GITHUB_TOKEN`` does not
-  trigger a new workflow run by itself).
-- If the dispatch is unavailable in a restricted repository, manually run
-  ``ci-orchestrator.yml`` via ``workflow_dispatch`` and confirm the dashboard is
-  green before treating the new project as initialized.
+- Template bootstrap is intentionally lightweight: it commits the renamed project
+  without installing dependencies, running test/build gates, or dispatching a
+  heavy CI matrix.
+- Before treating a new instance (or the kkk gold-validation repository) as
+  finalized, manually run ``ci-orchestrator.yml`` via ``workflow_dispatch`` with
+  simulated build, test, docs, security and GUI intents, and confirm the
+  dashboard (and SonarCloud) is green.
 
 Desktop signing and notarization
 --------------------------------

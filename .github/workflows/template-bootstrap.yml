@@ -1,3 +1,7 @@
+# Lightweight template instantiation (fcpp-style): rename identity, materialize the
+# skills view, and push one preparation commit. No dependency installs, tests,
+# builds, or automatic full-CI dispatch; run ci-orchestrator.yml via workflow_dispatch
+# explicitly for gold validation.
 name: Template bootstrap
 
 on:
@@ -14,15 +18,10 @@ on:
         type: string
         default: ""
 
-permissions:
-  actions: write
-  contents: write
-
 jobs:
   bootstrap:
     runs-on: ubuntu-latest
     permissions:
-      actions: write
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,7 +45,6 @@ jobs:
       - name: Apply structured rename and materialize skills view
         if: steps.detect.outputs.should_run == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
           TARGET_PACKAGE_NAME: ${{ steps.detect.outputs.package_name }}
           TARGET_IMPORT_NAME: ${{ steps.detect.outputs.import_name }}
         run: |
@@ -56,10 +54,6 @@ jobs:
           python .github/misc/init.py "${args[@]}"
           python .github/skills/_shared/skillkit/cli.py sync --view-mode copy
           python .github/skills/_shared/skillkit/cli.py sync --check --require
-          python -m pip install --only-binary :all: --require-hashes -r .github/misc/requirements/dev.txt
-          python -m pip install --only-binary :all: --no-deps -e .
-          python .github/misc/gates.py all
-          python .github/misc/gates.py build
           git add -A
           git add -f .agents/skills
           if git diff --cached --quiet; then
@@ -70,17 +64,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(:wrench:): initialize project identity"
           if git push; then
-            echo "::notice::template initialization pushed"
-            simulate_messages=$'build(:building_construction:): post-bootstrap verification\ntest(:beer:): post-bootstrap verification\ndocs(:book:): post-bootstrap verification\nfix(:shield:): post-bootstrap verification\nfeat(:art:): post-bootstrap verification'
-            if command -v gh >/dev/null 2>&1; then
-              if gh workflow run ci-orchestrator.yml --ref main --field simulate_messages="$simulate_messages"; then
-                echo "::notice::dispatched post-bootstrap verification CI run"
-              else
-                echo "::warning::could not dispatch post-bootstrap verification run; run ci-orchestrator.yml manually"
-              fi
-            else
-              echo "::warning::gh CLI unavailable; run ci-orchestrator.yml manually"
-            fi
+            echo "::notice::template initialization pushed; full CI is opt-in via workflow_dispatch"
           else
             echo "::warning::could not push the initialization commit (branch protection or missing contents: write)"
             echo "::warning::run manually: python .github/misc/init.py --name $TARGET_PACKAGE_NAME --import-name $TARGET_IMPORT_NAME && git add -A && git add -f .agents/skills && git commit -m 'chore(:wrench:): initialize project identity' && git push"

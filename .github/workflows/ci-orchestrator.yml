@@ -22,15 +22,15 @@ on:
         type: string
         default: ""
 
-permissions:
-  contents: read
-
+# Least privilege: no workflow-level permissions block; each job scopes its own token.
 concurrency:
   group: ci-orchestrator-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   decisions:
+    permissions:
+      contents: read
     uses: ./.github/workflows/metadata-controller.yml
     with:
       simulate_messages: ${{ github.event.inputs.simulate_messages || '' }}
@@ -41,7 +41,6 @@ jobs:
     needs: decisions
     if: needs.decisions.outputs.bootstrap == 'true'
     permissions:
-      actions: write
       contents: write
     uses: ./.github/workflows/template-bootstrap.yml
     with:

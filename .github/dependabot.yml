@@ -20,12 +20,6 @@ updates:
       python:
         patterns: ["*"]
 
-  - package-ecosystem: npm
-    directory: /.github/misc
-    schedule:
-      interval: monthly
-    labels: ["dependencies", "release-tooling"]
-    open-pull-requests-limit: 5
-    groups:
-      release-tools:
-        patterns: ["*"]
+  # npm release tooling lives under .github/misc; GitHub rejects npm Dependabot
+  # PRs whose manifest path is under .github/ (github-actions is exempt), so npm
+  # updates are maintained manually instead of producing failing update runs.

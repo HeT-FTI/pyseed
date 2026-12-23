@@ -3,9 +3,6 @@ name: Test matrix
 on:
   workflow_call:
 
-permissions:
-  contents: read
-
 jobs:
   tests:
     name: tests (${{ matrix.os }}, py${{ matrix.python-version }})

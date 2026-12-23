@@ -94,7 +94,7 @@ def test_rename_demo_pkg_preserves_template_surface_and_license(tmp_path: Path) 
     assert project["name"] == "demo-pkg"
     assert seed["import_name"] == "demo_pkg"
     assert seed["is_template"] is False
-    assert seed["scaffold"] == "0.1.2"
+    assert seed["scaffold"] == "0.1.3"
     assert seed["template_repository"].endswith("/pyseed")
     assert "scripts" not in project
     assert project["authors"] == [{"name": "Project contributors"}]
@@ -391,7 +391,7 @@ def test_upstream_template_repository_is_noop(tmp_path: Path) -> None:
             {
                 "created": True,
                 "before": "0" * 40,
-                "repository": {"name": "pyseed", "full_name": "zc0718/pyseed"},
+                "repository": {"name": "pyseed", "full_name": "HeT-FTI/pyseed"},
             }
         ),
         encoding="utf-8",

@@ -68,7 +68,7 @@ ROOT_ALLOWED_FILES = {
     ".gitignore",
     ".editorconfig",
     "CHANGELOG.md",
-    "pylock.toml",
+    "requirements.txt",
 }
 ROOT_ALLOWED_DIRS = {GITHUB_DIR, "src", "tests", "docs", ".vscode", ".devcontainer", ".agents", ".claude", ".codex"}
 
@@ -1020,6 +1020,20 @@ def _check_metadata_controller(
             problems.append(f"ci-policy: ci-orchestrator.yml does not consume decisions output '{key}'")
 
 
+def _workflow_permission_problems(loaded: dict[str, dict[str, Any]], problems: list[str]) -> None:
+    for rel, doc in sorted(loaded.items()):
+        if not isinstance(doc, dict):
+            continue
+        if "permissions" in doc:
+            problems.append(f"ci-policy: {rel} declares workflow-level permissions; move them into each job")
+        jobs = doc.get("jobs")
+        if not isinstance(jobs, dict):
+            continue
+        for job_name, job in sorted(jobs.items()):
+            if not isinstance(job, dict) or "permissions" not in job:
+                problems.append(f"ci-policy: {rel} job '{job_name}' must declare job-level permissions")
+
+
 def _ci_wiring_problems(root: Path) -> list[str]:
     _require_module("yaml", DEV_INSTALL_HINT)
     problems: list[str] = []
@@ -1031,6 +1045,7 @@ def _ci_wiring_problems(root: Path) -> list[str]:
     if not orchestrator.is_file():
         return ["ci-policy: ci-orchestrator.yml is required as the single event-entry workflow"]
     loaded, on_values = _load_workflows(root, files, orchestrator, problems)
+    _workflow_permission_problems(loaded, problems)
     orchestrator_rel = orchestrator.relative_to(root).as_posix()
     _check_orchestrator_events(on_values, orchestrator_rel, problems)
     reusable = _reusable_workflows(files, root, orchestrator, on_values)
@@ -2130,10 +2145,9 @@ def _web_requirements_lock() -> Path:
     lock = ROOT / WEB_REQUIREMENTS_LOCK
     if not lock.is_file():
         raise SetupError(
-            f"web packaging requires {WEB_REQUIREMENTS_LOCK}: export a hash-locked pip requirements file "
+            f"web packaging requires {WEB_REQUIREMENTS_LOCK}: provide a hash-locked pip requirements file "
             "covering project.dependencies and optional-dependencies.web "
-            "(for example `uv export --frozen --no-dev --extra web --no-emit-project "
-            f"--format requirements-txt --output-file {WEB_REQUIREMENTS_LOCK}`)"
+            "(same hash-locked format as requirements.txt / .github/misc/requirements/*.txt)"
         )
     problems = _web_requirements_problems(lock)
     if problems:
@@ -3329,30 +3343,36 @@ def _selftest_ci_policy() -> int:
         (wf / "metadata-controller.yml").write_text(
             "on:\n  workflow_call:\n    outputs:\n"
             + workflow_call_outputs
-            + "\njobs:\n  decide:\n    runs-on: ubuntu-latest\n    outputs:\n"
+            + "\njobs:\n  decide:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n    outputs:\n"
             + job_outputs
             + "\n    steps:\n      - run: echo decide\n",
             encoding="utf-8",
         )
         (wf / "template-bootstrap.yml").write_text(
             "on:\n  workflow_call:\njobs:\n  bootstrap:\n    runs-on: ubuntu-latest\n"
+            "    permissions:\n      contents: read\n"
             "    steps:\n      - run: echo bootstrap\n",
             encoding="utf-8",
         )
         (wf / "worker.yml").write_text(
             "on:\n  workflow_call:\njobs:\n  worker:\n    runs-on: ubuntu-latest\n"
+            "    permissions:\n      contents: read\n"
             "    steps:\n      - run: echo worker\n",
             encoding="utf-8",
         )
         (wf / "ci-orchestrator.yml").write_text(
             "on:\n  push:\n  pull_request:\n  workflow_dispatch:\n"
-            "jobs:\n  decisions:\n    uses: ./.github/workflows/metadata-controller.yml\n"
+            "jobs:\n  decisions:\n    permissions:\n      contents: read\n"
+            "    uses: ./.github/workflows/metadata-controller.yml\n"
             "  bootstrap:\n    needs: decisions\n"
             "    if: needs.decisions.outputs.bootstrap == 'true'\n"
+            "    permissions:\n      contents: read\n"
             "    uses: ./.github/workflows/template-bootstrap.yml\n"
             "  worker:\n    needs: decisions\n    if: >-\n" + condition + "\n"
+            "    permissions:\n      contents: read\n"
             "    uses: ./.github/workflows/worker.yml\n"
             "  dashboard:\n    needs: [decisions, bootstrap, worker]\n    runs-on: ubuntu-latest\n"
+            "    permissions:\n      contents: read\n"
             "    steps:\n      - env:\n"
             "          RESULTS: decisions=${{ needs.decisions.result }}, "
             "bootstrap=${{ needs.bootstrap.result }}, worker=${{ needs.worker.result }}\n"
@@ -3365,6 +3385,7 @@ def _selftest_ci_policy() -> int:
             return 1
         (wf / "orphan.yml").write_text(
             "on:\n  workflow_call:\njobs:\n  orphan:\n    runs-on: ubuntu-latest\n"
+            "    permissions:\n      contents: read\n"
             "    steps:\n      - run: echo orphan\n",
             encoding="utf-8",
         )
@@ -3375,6 +3396,8 @@ def _selftest_ci_policy() -> int:
         (wf / "orphan.yml").unlink()
         (wf / "unsafe.yml").write_text(
             "on:\n  workflow_call:\nenv:\n  ALL: ${{ toJSON(secrets) }}\njobs:\n  a:\n"
+            "    runs-on: ubuntu-latest\n"
+            "    permissions:\n      contents: read\n"
             "    steps:\n      - uses: actions/checkout@main\n",
             encoding="utf-8",
         )
@@ -3383,6 +3406,32 @@ def _selftest_ci_policy() -> int:
             print(f"[selftest:ci-policy] FAIL unsafe workflow not caught: {unsafe_problems}", file=sys.stderr)
             return 1
         (wf / "unsafe.yml").unlink()
+        (wf / "workflow-permissions.yml").write_text(
+            "on:\n  workflow_call:\npermissions:\n  contents: read\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+            "    permissions:\n      contents: read\n"
+            "    steps:\n      - run: echo a\n",
+            encoding="utf-8",
+        )
+        permission_problems = "\n".join(_ci_policy_problems(root))
+        if "workflow-level permissions" not in permission_problems:
+            print(
+                f"[selftest:ci-policy] FAIL workflow permissions not caught: {permission_problems}",
+                file=sys.stderr,
+            )
+            return 1
+        (wf / "workflow-permissions.yml").unlink()
+        (wf / "job-permissions.yml").write_text(
+            "on:\n  workflow_call:\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo a\n",
+            encoding="utf-8",
+        )
+        job_permission_problems = "\n".join(_ci_policy_problems(root))
+        if "must declare job-level permissions" not in job_permission_problems:
+            print(
+                f"[selftest:ci-policy] FAIL job permissions not caught: {job_permission_problems}",
+                file=sys.stderr,
+            )
+            return 1
+        (wf / "job-permissions.yml").unlink()
         empty = Path(tempfile.mkdtemp(prefix="ci-policy-empty-"))
         try:
             if _ci_policy_problems(empty) == []:

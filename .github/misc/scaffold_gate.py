@@ -396,8 +396,24 @@ def fetch_upstream(tag: str, template_repository: str) -> Path:
         text=True,
         check=False,
     )
-    if done.returncode != 0:
-        raise RuntimeError(f"cannot fetch {url} tag v{tag}: {done.stderr.strip()}")
+    if done.returncode == 0:
+        return dest
+    shutil.rmtree(dest, ignore_errors=True)
+    fallback = subprocess.run(
+        ["git", "clone", "-q", "--depth", "1", url, str(dest)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if fallback.returncode != 0:
+        raise RuntimeError(
+            f"cannot fetch {url} tag v{tag}: {done.stderr.strip()} "
+            f"(default branch fallback failed: {fallback.stderr.strip()})"
+        )
+    print(
+        f"[scaffold_gate] notice: {url} has no tag v{tag}; auditing against the template default branch (pre-release)",
+        file=sys.stderr,
+    )
     return dest
 
 

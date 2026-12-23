@@ -13,14 +13,16 @@ license: Apache-2.0
   `ci-policy`, `docs-contract`, `api`, `selfcheck`.
 - `ci-policy` includes the workflow wiring gate: only `ci-orchestrator.yml` may declare
   event triggers, every reusable workflow must be called by it, every orchestrator job
-  must appear in dashboard needs/RESULTS, and trigger mapping/controller outputs must be
-  consistent. It needs PyYAML (installed in the schema preflight job).
+  must appear in dashboard needs/RESULTS, trigger mapping/controller outputs must be
+  consistent, and workflow-level `permissions:` blocks are rejected in favor of job-level
+  least privilege. It needs PyYAML (installed in the schema preflight job).
 - CI security line: gitleaks and actionlint (checksum-pinned binaries fetched by
   `.github/misc/install_gitleaks.py` / `install_actionlint.py`, since the Python
   `actionlint-py` distribution is sdist-only and cannot be installed with
-  `--only-binary :all:`), zizmor, pip-audit, conditional native lint when foreign C/C++
-  sources are configured, plus SAST SARIF reporting. Required quality gates must block;
-  report-only layers upload SARIF without masking required failures.
+  `--only-binary :all:`), zizmor, pip-audit on Python 3.13 (so the docs extra is
+  audited against Sphinx 9.2+/docutils 0.23.x), conditional native lint when foreign
+  C/C++ sources are configured, plus SAST SARIF reporting. Required quality gates must
+  block; report-only layers upload SARIF without masking required failures.
 - `.github/misc/.pre-commit-config.yaml` runs the same local entry points; CI never
   auto-fixes.
 - Downstream private gates belong under `.github/project/` and are invoked through an
