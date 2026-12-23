@@ -96,7 +96,7 @@
     ".github/workflows/metadata-controller.yml": "e369d5155d842fd35187310b85d9c6b3f6c3ce73c67b3ee2431562500b33cceb",
     ".github/workflows/security-linters.yml": "cf5f1c858d344d0ceb191570bbd7fc4d3818f50026723e61986eacc771ee17ac",
     ".github/workflows/semver-release.yml": "0736c6a778fec546804c34ee4534fed64b7f6bbf128abecaaacf9a450666545e",
-    ".github/workflows/template-bootstrap.yml": "3d26f8f8f8648888b8c8ca93e558a93b00167ad4e6f2478736a6ba5992d09836",
+    ".github/workflows/template-bootstrap.yml": "526d13d701cea6e8ab855194ff23cd836e51e01c51417da473bb758d0d3c91ed",
     ".vscode/extensions.json": "262336ca64c4dd1eb405326cb83bd8f2dec4aaf72462f20ed46ddcd2f2f780a4",
     ".vscode/settings.json": "bd8f674733c8c463e8b9bc797febd60221c40c2d42b14867d5f26e4c727162be",
     ".vscode/tasks.json": "0dbe8559632e0a38dda8afe0ec86e7cb807e40ae54b0fb3ed6582c32be44469d"

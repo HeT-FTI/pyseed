@@ -67,12 +67,27 @@ jobs:
           git commit -m "chore(:wrench:): initialize project identity"
           if git push; then
             echo "::notice::template initialization pushed"
-            simulate_messages=$'build(:building_construction:): post-bootstrap verification\ntest(:beer:): post-bootstrap verification\ndocs(:book:): post-bootstrap verification\nfix(:shield:): post-bootstrap verification\nfeat(:art:): post-bootstrap verification'
             if command -v gh >/dev/null 2>&1; then
-              if gh workflow run ci-orchestrator.yml --ref main --field simulate_messages="$simulate_messages"; then
-                echo "::notice::dispatched post-bootstrap verification CI run"
+              expected_sha=$(git rev-parse HEAD)
+              remote_sha=""
+              for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+                remote_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha 2>/dev/null || true)
+                if [ "$remote_sha" = "$expected_sha" ]; then
+                  break
+                fi
+                sleep 2
+              done
+              if [ "$remote_sha" != "$expected_sha" ]; then
+                echo "::warning::remote main is ${remote_sha:-unknown}, expected ${expected_sha}; run ci-orchestrator.yml manually"
               else
-                echo "::warning::could not dispatch post-bootstrap verification run; run ci-orchestrator.yml manually"
+                # Let GitHub's workflow-dispatch ref view catch up with the just-pushed main commit.
+                sleep 2
+                simulate_messages=$'build(:building_construction:): post-bootstrap verification\ntest(:beer:): post-bootstrap verification\ndocs(:book:): post-bootstrap verification\nfix(:shield:): post-bootstrap verification\nfeat(:art:): post-bootstrap verification'
+                if gh workflow run ci-orchestrator.yml --ref main --field simulate_messages="$simulate_messages"; then
+                  echo "::notice::dispatched post-bootstrap verification CI run"
+                else
+                  echo "::warning::could not dispatch post-bootstrap verification run; run ci-orchestrator.yml manually"
+                fi
               fi
             else
               echo "::warning::gh CLI unavailable; run ci-orchestrator.yml manually"
