@@ -38,9 +38,14 @@ def test_confine_repo_and_github_paths_use_expected_roots(tmp_path: Path, monkey
 
     runner_temp = tmp_path / "runner"
     runner_temp.mkdir()
+    system_temp = tmp_path / "system-temp"
+    system_temp.mkdir()
     monkeypatch.setattr(path_guard, "RUNNER_TEMP_ROOT", runner_temp)
+    monkeypatch.setattr(path_guard, "SYSTEM_TEMP_ROOT", system_temp)
     event = runner_temp / "event.json"
     assert path_guard.confine_github_file_path(event) == event.resolve()
+    pytest_output = system_temp / "pytest-of-runner" / "gh-output"
+    assert path_guard.confine_github_file_path(pytest_output) == pytest_output.resolve()
     with pytest.raises(path_guard.UnsafePathError):
         path_guard.confine_github_file_path(tmp_path / "outside.json")
 
