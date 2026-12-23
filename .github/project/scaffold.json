@@ -59,7 +59,7 @@
     ".github/misc/tests/test_dashboard.py": "8c3c2373993158fa9b2ea3cd3b2fda656f5346962dd490de8bd9b06a1f012184",
     ".github/misc/tests/test_gui_capability.py": "1de7400e41b5a780da065b18e25775ed53a7b3095ec1d68e9b7e8fb1ced45eb6",
     ".github/misc/tests/test_init.py": "36106b1409ae299e9aac36600b25b7bb4cfd9e3e8a64d953295a631d84260e5d",
-    ".github/misc/tests/test_path_guard.py": "bcda8a2f6aa60cc3b8b84ea3b4e8f3de6dd11a0e706451f2dfa287f3ef573000",
+    ".github/misc/tests/test_path_guard.py": "75ac3394066bc120d63a292417a7cf61ae7628d7987cf64817c41ad6ee3fbc29",
     ".github/misc/tests/test_skillkit.py": "02885f26e0ddfaf331efd930811d9abc57adff4350fc8daed5b04507b5b2508f",
     ".github/misc/tests/test_triggers.py": "e2fbe1d83da8ecff8632a69b15c187db18d7bf0c69cbbed3a0818e1333c0356b",
     ".github/misc/triggers.py": "29601034a61ff81c37621c67756a53497a96afc780124ccdc838e2c4522a4183",

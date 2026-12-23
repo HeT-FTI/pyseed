@@ -124,5 +124,6 @@ def test_install_actionlint_extracts_verified_binary(
     assert install_actionlint.main() == 0
     target = outdir / "actionlint"
     assert target.read_bytes() == payload
-    assert target.stat().st_mode & 0o111
+    if sys.platform != "win32":
+        assert target.stat().st_mode & 0o111
     assert "installed" in capsys.readouterr().out
