@@ -1,3 +1,13 @@
+## [0.1.3](https://github.com/HeT-FTI/pyseed/compare/v0.1.2...v0.1.3) (2026-12-23)
+
+### Bug Fixes
+
+* harden misc tooling for SonarCloud comprehensive rules ([126e3cd](https://github.com/HeT-FTI/pyseed/commit/126e3cd1d06ff9387deb3d12d1231d317869bdc9))
+* harden template CI, locks, and bootstrap workflow ([399d691](https://github.com/HeT-FTI/pyseed/commit/399d6912dd666c15b3fe800ade6365eab79642d7))
+* install actionlint from a checksum-pinned release ([eeaa0f8](https://github.com/HeT-FTI/pyseed/commit/eeaa0f8d5a1907e570a1c8a6881c8b4697b0c6a7))
+* lock CI dependencies and clear remaining SonarCloud findings ([4759800](https://github.com/HeT-FTI/pyseed/commit/475980009eeb2ffd25669b9ad1b0d165f6c51447))
+* release 0.1.3 ([c9ec6d0](https://github.com/HeT-FTI/pyseed/commit/c9ec6d0823395cba4520ee46bdb9bd44016d94b0))
+
 ## [0.1.2](https://github.com/HeT-FTI/pyseed/compare/v0.1.1...v0.1.2) (2026-12-21)
 
 ### Bug Fixes
