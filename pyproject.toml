@@ -17,7 +17,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-authors = [{ name = "Chen Zhang", email = "chen2.zhang@szhittech.com" }]
+authors = [{ name = "Chen Zhang", email = "chen2.zhang@szhittech.com" }, { name = "Guangfeng Tang", email = "guangfeng.tang@szhittech.com" }]
 keywords = ["template", "scaffold", "boilerplate", "python"]
 classifiers = [
   "Development Status :: 3 - Alpha",
