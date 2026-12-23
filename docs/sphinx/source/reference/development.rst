@@ -48,7 +48,9 @@ dashboard and normal jobs skip while it runs.
 Documentation
 -------------
 
-``python docs/build.py --clean`` runs strict Sphinx, stages
+The docs extra requires Python 3.13+ and Sphinx 9.2+ so docutils resolves to a
+patched release; the docs CI job uses Python 3.13. ``python docs/build.py --clean``
+runs strict Sphinx, stages
 ``docs/images/`` (mapping ``logo.svg`` and ``favicon.jpg`` to the
 Gallery-compatible output names ``OUT_logo.svg`` and ``ALL_logo.jpg``) into
 ``docs/sphinx/images/`` for the navigation logo/favicon, copies

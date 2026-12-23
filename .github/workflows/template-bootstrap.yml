@@ -14,10 +14,6 @@ on:
         type: string
         default: ""
 
-permissions:
-  actions: write
-  contents: write
-
 jobs:
   bootstrap:
     runs-on: ubuntu-latest

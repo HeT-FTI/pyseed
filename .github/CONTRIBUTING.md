@@ -5,7 +5,9 @@ This project is a PyPI-ready Python scaffold with fcpp-style engineering governa
 
 ## Local setup (tool-neutral)
 
-Use whichever environment manager you prefer; no lockfile is committed.
+Use whichever environment manager you prefer; no manager-specific lockfile is required.
+CI installs from the committed hash-locked pip requirements under
+`.github/misc/requirements/`.
 
 ```bash
 python -m venv .venv && . .venv/bin/activate

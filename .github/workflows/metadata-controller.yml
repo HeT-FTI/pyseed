@@ -41,12 +41,11 @@ on:
         description: Whether template bootstrap should run
         value: ${{ jobs.decide.outputs.bootstrap }}
 
-permissions:
-  contents: read
-
 jobs:
   decide:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       build: ${{ steps.decide.outputs.build }}
       tests: ${{ steps.decide.outputs.tests }}

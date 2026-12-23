@@ -26,9 +26,10 @@ Skills view automatically.
   Cython source-scope compilation, non-Python extensions with `.pyi` stubs, SWIG
   external-language interop, and independent PySide6-Essentials+pyqtgraph desktop /
   Streamlit web GUI legs.
-- Tool-neutral development: `venv + pip`, `conda`, `mamba`, and `uv` all work. A PEP 751
-  `pylock.toml` lock is committed and CI installs from hash-locked exports under
-  `.github/misc/requirements/`. `python -m build` is the canonical PEP 517 frontend.
+- Tool-neutral development: `venv + pip`, `conda`, `mamba`, and `uv` all work. CI installs
+  from the committed, tool-neutral hash-locked pip requirements under
+  `.github/misc/requirements/`; no environment-manager-specific lockfile is committed.
+  `python -m build` is the canonical PEP 517 frontend.
 - One quality gate implementation (`.github/misc/gates.py`) shared by CI, pre-commit,
   and editor tasks; exit `2` is a setup error, exit `1` is a failed gate.
 - Production CI: one emoji-triggered orchestrator dashboard, headless wheel matrix
@@ -83,7 +84,8 @@ python .github/misc/gates.py selfcheck
 python -m build --wheel
 ```
 
-To build the Sphinx documentation, also install the docs extra and run
+To build the Sphinx documentation, use Python 3.13+ (the docs extra requires
+Sphinx 9.2+ for patched docutils), install the docs extra, and run
 `python docs/build.py --clean`:
 
 ```bash
@@ -91,19 +93,14 @@ python -m pip install -e ".[docs]"
 python docs/build.py --clean
 ```
 
-`uv` and `conda`/`mamba` are optional; CI installs from the committed hash-locked
-exports in `.github/misc/requirements/`. `pylock.toml` is the committed lock (PEP 751),
-while `uv.lock` stays local and gitignored. Refresh both after changing dependencies with:
-
-```bash
-uv lock
-uv export --frozen --no-dev --extra build --extra dev --extra test --extra docs \
-  --no-emit-project --format pylock.toml --output-file pylock.toml
-for extra in build dev test docs; do
-  uv export --frozen --no-dev --extra "$extra" --no-emit-project --format requirements-txt \
-    --no-header --no-annotate --output-file ".github/misc/requirements/$extra.txt"
-done
-```
+`venv + pip`, `conda`/`mamba` and `uv` are all optional; CI installs from the committed
+hash-locked pip requirements in `.github/misc/requirements/` with
+`python -m pip install --only-binary :all: --require-hashes -r`. `pyproject.toml` is the
+single dependency declaration source, and no environment-manager-specific lockfile
+(`uv.lock`, `pylock.toml`, `poetry.lock`, ...) is committed; keep such local files
+gitignored. After changing extras, regenerate the four per-extra files with any PEP 508
+resolver that preserves environment markers and hashes so the same files still cover the
+Python/platform CI matrix.
 
 Run `gates.py package headless` to build a wheel and validate the headless import/API smoke in a clean
 temporary venv (`package cli` is a deprecated alias). See

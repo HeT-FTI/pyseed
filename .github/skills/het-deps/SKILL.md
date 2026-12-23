@@ -10,11 +10,15 @@ license: Apache-2.0
 
 - Declare runtime dependencies in `[project].dependencies` and development tools in
   `[project.optional-dependencies]` (`dev`, `test`, `docs`, plus optional capability extras
-  such as `desktop`/`web`). There is no second dependency file; the committed lock is
-  `pylock.toml` and CI installs from the hash-locked exports in
-  `.github/misc/requirements/*.txt` (regenerate with `uv export` after changing extras;
-  `uv.lock` stays local and gitignored). Web container packaging also needs the
-  project-owned `.github/project/requirements-web.txt` hash-locked file.
+  such as `desktop`/`web`); `pyproject.toml` is the single dependency declaration source.
+  The committed install locks are the tool-neutral hash-locked pip requirements under
+  `.github/misc/requirements/*.txt`, installed with
+  `python -m pip install --only-binary :all: --require-hashes -r`; regenerate them from
+  the extras after changing dependencies with any PEP 508 resolver that preserves
+  environment markers and hashes. Do not commit environment-manager-specific lockfiles
+  (`uv.lock`, `pylock.toml`, `poetry.lock`, ...); keep them local/ignored. Web container
+  packaging also needs the project-owned `.github/project/requirements-web.txt` file in
+  the same hash-locked format.
 - Support `venv + pip`, `conda`, `mamba` and `uv` equally; CI and scripts call the current
   interpreter (`python -m ...`) and never require `uv`.
 - GUI frameworks are restricted: desktop uses `PySide6-Essentials` (the `PySide6`

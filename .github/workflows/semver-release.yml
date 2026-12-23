@@ -3,9 +3,6 @@ name: Semantic release
 on:
   workflow_call:
 
-permissions:
-  contents: read
-
 jobs:
   # Publishing leg 1 (mandatory): semantic-release creates the release commit, tag and GitHub Release.
   release:

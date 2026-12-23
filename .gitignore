@@ -17,8 +17,13 @@ venv/
 env/
 .python-version
 
-# Lockfiles: uv.lock is a local working file; the committed lock is pylock.toml
+# Environment-manager lockfiles stay local; CI consumes the committed hashed
+# requirements under .github/misc/requirements/.
 uv.lock
+poetry.lock
+pdm.lock
+Pipfile.lock
+conda-lock.yml
 
 # Testing / coverage
 .pytest_cache/

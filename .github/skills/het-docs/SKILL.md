@@ -10,8 +10,9 @@ license: Apache-2.0
 
 - Write documentation under `docs/sphinx/source/` as `.rst`; never rely on importing the
   implementation package or on runtime docstrings.
-- Install the docs extra (`python -m pip install -e ".[docs]"`) and build with
-  `python docs/build.py` (Sphinx `-W --keep-going`, output `docs/sphinx/build/html`).
+- Use Python 3.13+ for the docs toolchain (the docs extra pins Sphinx 9.2+ so
+  docutils stays on a patched release). Install `python -m pip install -e ".[docs]"`
+  and build with `python docs/build.py` (Sphinx `-W --keep-going`, output `docs/sphinx/build/html`).
   It stages `docs/images/` into `docs/sphinx/images/`, mapping
   neutral source names `logo.svg`/`favicon.jpg` to Gallery-compatible
   `OUT_logo.svg`/`ALL_logo.jpg` for `html_logo = '../images/OUT_logo.svg'` and

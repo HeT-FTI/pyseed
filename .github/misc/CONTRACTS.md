@@ -65,7 +65,7 @@ Unknown or malformed values fail loudly (`python .github/misc/gates.py config` /
 ## File placement (R15)
 
 Root whitelist (`gates.py layout`): `pyproject.toml`, `README.md`, `LICENSE`, `NOTICE`,
-`.gitignore`, `.editorconfig`, `pylock.toml`, and a semantic-release-generated `CHANGELOG.md`
+`.gitignore`, `.editorconfig`, and a semantic-release-generated `CHANGELOG.md`
 (never hand-edited).
 Everything else lives under `.github/misc/` (gates, configs, semantic-release/commitlint, contracts,
 templates), `.github/workflows/`, `.github/project/` (downstream private gates + patches),
@@ -76,18 +76,21 @@ templates), `.github/workflows/`, `.github/project/` (downstream private gates +
 No environment manager is assumed: `venv + pip`, `conda`, `mamba` and `uv` all work.
 Dev dependencies are `[project.optional-dependencies].dev`; CI runs the same
 `.github/misc/gates.py` entry point used locally. Exit codes: `0` clean, `1` gate failure,
-`2` setup error. Dependency installs are locked: `pylock.toml` (PEP 751) is committed for
-lock detection, and CI/container installs use the hash-locked exports under
-`.github/misc/requirements/{build,dev,test,docs}.txt` with
-`pip install --only-binary :all: --require-hashes -r`. Regenerate them with `uv export`
-from the local (gitignored) `uv.lock` after changing dependencies. Every locked
-requirement must publish a wheel; sdist-only tools (for example `actionlint`, whose
-`actionlint-py` package never ships wheels) are installed as checksum-pinned binaries by
-`.github/misc/install_gitleaks.py` and `.github/misc/install_actionlint.py` instead of
-being declared as pip dependencies. When `gui.web = true`,
-the container build additionally reads the project-owned
+`2` setup error. `pyproject.toml` is the single dependency declaration source; the
+committed install locks are the tool-neutral, hash-locked pip requirements under
+`.github/misc/requirements/{build,dev,test,docs}.txt`, consumed with
+`python -m pip install --only-binary :all: --require-hashes -r` (installable by
+venv/pip, conda/mamba and uv alike). Regenerate them from the `pyproject.toml` extras
+with any PEP 508 resolver that preserves environment markers and hashes; no
+environment-manager-specific lockfile (`uv.lock`, `pylock.toml`, `poetry.lock`, ...) is
+committed. Every locked requirement must publish a wheel; sdist-only tools (for example
+`actionlint`, whose `actionlint-py` package never ships wheels) are installed as
+checksum-pinned binaries by `.github/misc/install_gitleaks.py` and
+`.github/misc/install_actionlint.py` instead of being declared as pip dependencies. When
+`gui.web = true`, the container build additionally reads the project-owned
 `.github/project/requirements-web.txt` hash-locked requirements file (generated from the
-`web` extra); web packaging fails with setup error `2` when it is missing.
+`web` extra in the same format); web packaging fails with setup error `2` when it is
+missing.
 
 ## Gates
 
@@ -104,7 +107,8 @@ data-gate fixture suite). `scaffold_gate.py` implements G1–G7, `--pin`, `--sel
 `workflow_dispatch` with `simulate_messages`, `package_name`, `import_name`). Every other
 workflow declares only `workflow_call`; `ci-policy` verifies that local targets exist, every
 reusable workflow is called by the orchestrator, every orchestrator job appears in dashboard
-`needs` and `RESULTS`, and trigger mapping/`metadata-controller.yml` outputs stay consistent.
+`needs` and `RESULTS`, trigger mapping/`metadata-controller.yml` outputs stay consistent, and
+workflow-level `permissions:` blocks are rejected so each job must scope its own token.
 `template-bootstrap.yml` and `gui-package.yml` are reusable workflows called as orchestrator
 jobs. The dashboard renders `bootstrap`, `gui_package`, `cancelled` (not a failure) and all
 selected/skipped lines. Release publishing is split into a mandatory GitHub Release leg
