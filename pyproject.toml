@@ -2,7 +2,7 @@
 
 [build-system]
 requires = [
-  "setuptools>=68",
+  "setuptools>=84.2.1",
   "wheel",
   "tomli>=2.0; python_version < '3.11'",
 ]
@@ -67,8 +67,8 @@ test = [
 ]
 docs = [
   "sphinx>=9.2; python_version >= '3.13'",
-  "sphinx-intl>=2.0; python_version >= '3.13'",
-  "sphinx-rtd-theme>=2.0; python_version >= '3.13'",
+  "sphinx-intl>=2.4.0; python_version >= '3.13'",
+  "sphinx-rtd-theme>=3.1.1; python_version >= '3.13'",
 ]
 
 [tool.pytest.ini_options]
